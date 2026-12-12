@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olta – Cozy Fishing Game</title>
+<meta name="description" content="Cast, tap, reel! Catch silly junk and legendary fish, collect 100+ catches and find the Golden Fish.">
+<meta property="og:title" content="Olta – Cozy Fishing Game">
+<meta property="og:description" content="Cast, tap, reel! Catch silly junk and legendary fish. Find the Golden Fish!">
+<meta property="og:image" content="https://icosdevelopers.github.io/olta/icon.png">
+<meta name="theme-color" content="#071a33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<script>
+// ===== AYARLAR: sadece bu iki satırı düzenle =====
+var APP_STORE_URL = "https://apps.apple.com/app/id6818878187";
+var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.icos.olta";
+// =================================================
+
+(function () {
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS
+  var isAndroid = /Android/i.test(ua);
+
+  // Linkteki utm_* parametrelerini Google Play'e "referrer" olarak aktar
+  function playUrl() {
+    var utm = new URLSearchParams(location.search), keep = [];
+    utm.forEach(function (v, k) { if (k.indexOf("utm_") === 0) keep.push(k + "=" + v); });
+    if (!keep.length) return PLAY_STORE_URL;
+    return PLAY_STORE_URL + "&referrer=" + encodeURIComponent(keep.join("&"));
+  }
+
+  window.__stores = { ios: APP_STORE_URL, android: playUrl() };
+
+  if (isIOS) { location.replace(APP_STORE_URL); }
+  else if (isAndroid) { location.replace(playUrl()); }
+})();
+</script>
+
+<style>
+:root {
+  --deep: #071a33;
+  --ink: #f3f1ff;
+  --muted: #9fb8d6;
+  --gold: #ffd23f;
+  --pink: #ffa53f;
+  --teal: #5ee7ff;
+  --card: rgba(255,255,255,.06);
+  --line: rgba(255,255,255,.12);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255, 196, 61, .30), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(40, 150, 230, .35), transparent 70%),
+    var(--deep);
+  color: var(--ink);
+  font-family: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+  overflow-x: hidden;
+}
+main { width: 100%; max-width: 400px; position: relative; z-index: 1; }
+
+/* yükselen kabarcıklar */
+.bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.bubbles i {
+  position: absolute; bottom: -40px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), rgba(255,255,255,.04) 60%);
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translate(var(--dx, 20px), -110vh); opacity: 0; }
+}
+
+.icon {
+  width: 96px; height: 96px; border-radius: 22px; display: block; margin: 0 auto 14px;
+  box-shadow: 0 10px 30px rgba(255, 196, 61, .30), 0 0 0 1px rgba(255,255,255,.12);
+}
+.name { color: var(--muted); font-weight: 700; font-size: 14px; }
+h1 {
+  font-size: 38px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.08;
+  margin: 18px 0 24px;
+}
+h1 span {
+  display: block;
+  background: linear-gradient(90deg, var(--gold), var(--pink));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.card {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 14px 16px; margin: 0 auto 22px; min-height: 76px;
+}
+.emo {
+  width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center;
+  font-size: 26px; background: rgba(255,255,255,.07);
+}
+.txt2 { display: flex; flex-direction: column; gap: 2px; }
+.lbl { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.txt2 b { font-size: 17px; font-weight: 800; }
+.txt2 i { font-style: normal; color: var(--teal); font-size: 13px; font-weight: 700; }
+.swap { transition: opacity .35s ease, transform .35s ease; }
+.swap.out { opacity: 0; transform: translateY(6px); }
+
+.stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 18px 0 14px; border-radius: 12px;
+  background: #fff; color: #000; border: 1px solid #fff;
+  text-decoration: none; text-align: left;
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  transition: transform .15s ease;
+}
+.badge:hover { transform: translateY(-1px); }
+.badge svg { width: 26px; height: 26px; fill: #000; flex: none; }
+.badge .txt { display: flex; flex-direction: column; line-height: 1.05; }
+.badge small { font-size: 11px; font-weight: 500; letter-spacing: 0.02em; }
+.badge b { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+.badge:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.note { color: var(--muted); font-size: 12px; margin-top: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubbles { display: none; }
+  .swap { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="bubbles" aria-hidden="true"></div>
+<main>
+  <img class="icon" src="icon.png" alt="Olta app icon">
+  <p class="name" data-t="name">Olta: Cozy Fishing Game</p>
+  <h1><span data-t="h1a" style="display:inline;background:none;color:var(--ink);-webkit-text-fill-color:currentColor">Cast, tap, reel.</span> <span data-t="h1b">Find the Golden Fish.</span></h1>
+
+  <div class="card" aria-live="polite">
+    <span class="emo swap" id="emo">🎣</span>
+    <span class="txt2 swap" id="fact">
+      <span class="lbl" data-t="lbl">In the game</span>
+      <b id="factTitle">25+ fishing rods</b>
+      <i id="factSub">Unlock and upgrade</i>
+    </span>
+  </div>
+
+  <div class="stores">
+    <a class="badge" id="ios" href="https://apps.apple.com/app/id6818878187">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+      <span class="txt"><small data-t="ios1">Download on the</small><b>App Store</b></span>
+    </a>
+    <a class="badge" id="android" href="https://play.google.com/store/apps/details?id=com.icos.olta">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg>
+      <span class="txt"><small data-t="and1">GET IT ON</small><b>Google Play</b></span>
+    </a>
+  </div>
+  <p class="note" data-t="note">Free to play · No lives, no timers</p>
+</main>
+
+<script>
+(function () {
+  // Butonlara mağaza linklerini (UTM dahil) yerleştir
+  if (window.__stores) {
+    document.getElementById("ios").href = window.__stores.ios;
+    document.getElementById("android").href = window.__stores.android;
+  }
+
+  // Dil: sayfa her zaman İngilizce
+  var tr = false;
+  var T = {
+    name: "Olta: Balık Tutma Oyunu",
+    h1a: "At, dokun, sar.",
+    h1b: "Altın Balık'ı bul.",
+    lbl: "Oyunda",
+    ios1: "Hemen indirin",
+    and1: "HEMEN İNDİRİN",
+    note: "Ücretsiz · Can yok, süre yok"
+  };
+  var facts = tr ? [
+    ["🎣", "25+ olta", "Aç ve geliştir"],
+    ["🐟", "100+ yakalanacak eşya", "Komik çöplerden efsanevilere"],
+    ["🌊", "6 balık tutma noktası", "Köy gölünden gün batımı koyuna"],
+    ["🏆", "Altın Balık", "En nadir av"]
+  ] : [
+    ["🎣", "25+ fishing rods", "Unlock and upgrade"],
+    ["🐟", "100+ catches to collect", "From silly junk to mythic"],
+    ["🌊", "6 fishing spots", "From Village Pond to Sunset Bay"],
+    ["🏆", "The Golden Fish", "The rarest catch of all"]
+  ];
+  if (tr) {
+    document.documentElement.lang = "tr";
+    document.title = "Olta: Balık Tutma Oyunu";
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k];
+    });
+  }
+
+  // Kart: oyundaki özellikler sırayla değişir
+  var emo = document.getElementById("emo"), fact = document.getElementById("fact");
+  var ft = document.getElementById("factTitle"), fs = document.getElementById("factSub");
+  var i = 0;
+  function show(n) { emo.textContent = facts[n][0]; ft.textContent = facts[n][1]; fs.textContent = facts[n][2]; }
+  show(0);
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) setInterval(function () {
+    emo.classList.add("out"); fact.classList.add("out");
+    setTimeout(function () {
+      i = (i + 1) % facts.length; show(i);
+      emo.classList.remove("out"); fact.classList.remove("out");
+    }, 350);
+  }, 2600);
+
+  // Kabarcıklar (su altı efekti)
+  var box = document.querySelector(".bubbles");
+  for (var b = 0; b < 18; b++) {
+    var s = document.createElement("i"), size = 6 + Math.random() * 22;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.animationDuration = (9 + Math.random() * 10) + "s";
+    s.style.animationDelay = (-Math.random() * 18) + "s";
+    s.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+    box.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
